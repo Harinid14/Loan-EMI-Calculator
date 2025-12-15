@@ -1,0 +1,70 @@
+import customtkinter as ctk
+from tkinter import messagebox
+import math 
+def calculate_emi():
+    """Calculates the EMI, total payment, and interest, and updates the display and history."""
+    try:
+        principal = float(entry_principal.get())
+        annual_rate = float(entry_rate.get())
+        tenure_months = int(entry_tenure.get())
+        if principal <= 0 or annual_rate < 0 or tenure_months <= 0:
+            messagebox.showerror("Input Error", "All values must be positive and non-zero (Rate can be zero).")
+            return
+        monthly_rate = annual_rate / (12 * 100)
+        if monthly_rate == 0:
+            emi = principal / tenure_months
+        else:
+            emi = (principal * monthly_rate * (1 + monthly_rate) ** tenure_months) / \
+                  ((1 + monthly_rate) ** tenure_months - 1)
+                  
+        total_payment = emi * tenure_months
+        total_interest = total_payment - principal
+        result_display.configure(
+            text=f"EMI: ₹{emi:,.2f}/month\nTotal Payment: ₹{total_payment:,.2f}\nTotal Interest: ₹{total_interest:,.2f}",
+            text_color="#006400"
+        )
+        history_log.insert("end",
+            f"P: ₹{principal:,.0f}, Rate: {annual_rate:.2f}%, Tenure: {tenure_months}m → EMI: ₹{emi:,.2f}\n"
+        )
+        history_log.see("end")
+        
+    except ValueError:
+        messagebox.showerror("Input Error", "Please enter valid numbers for Loan Amount, Rate, and Tenure.")
+
+def clear_all():
+    """Clears all input fields, the result display, and the history log."""
+    entry_principal.delete(0, "end")
+    entry_rate.delete(0, "end")
+    entry_tenure.delete(0, "end")
+    result_display.configure(text="Enter loan details above", text_color="black") 
+    history_log.delete("1.0", "end") 
+ctk.set_appearance_mode("Light") 
+ctk.set_default_color_theme("blue")
+
+app = ctk.CTk()
+app.title("Loan & EMI Calculator")
+app.geometry("400x650")
+app.configure(fg_color="#ADD8E6") 
+result_display = ctk.CTkLabel(app, text="Enter loan details above", font=("Arial", 16, "bold"), text_color="black", height=70)
+result_display.pack(pady=(20, 10))
+entry_principal = ctk.CTkEntry(app, placeholder_text="Loan Amount (₹)", width=300)
+entry_principal.pack(pady=10)
+
+entry_rate = ctk.CTkEntry(app, placeholder_text="Annual Interest Rate (%)", width=300)
+entry_rate.pack(pady=10)
+
+entry_tenure = ctk.CTkEntry(app, placeholder_text="Tenure (Months)", width=300)
+entry_tenure.pack(pady=10)
+button_frame = ctk.CTkFrame(app, fg_color="#ADD8E6") 
+button_frame.pack(pady=10)
+ctk.CTkButton(button_frame, text="💰 Calculate EMI", command=calculate_emi, width=140).pack(side="left", padx=10)
+ctk.CTkButton(button_frame, text="🧹 Clear All", command=clear_all, width=140, fg_color="#7A2D48", hover_color="#9A3D58").pack(side="left", padx=10)
+history_label = ctk.CTkLabel(app, text="Calculation History:", font=("Arial", 12), text_color="black")
+history_label.pack(pady=(20, 5))
+
+history_log = ctk.CTkTextbox(app, width=350, height=200)
+history_log.pack(pady=10, padx=20)
+
+
+if __name__ == "__main__":
+    app.mainloop()
